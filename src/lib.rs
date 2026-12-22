@@ -180,9 +180,10 @@ impl<'a> WebviewWindowExt for WebviewWindow {
             base::{id, nil},
             foundation::NSString,
         };
+        use tauri_runtime_wry::WebviewWryExt;
 
         // Make webview background transparent
-        self.with_webview(|webview| unsafe {
+        self.with_wry_webview(|webview| unsafe {
             let id = webview.inner() as *mut objc::runtime::Object;
             let no: id = msg_send![class!(NSNumber), numberWithBool:0];
             let _: id =

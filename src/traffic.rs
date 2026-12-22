@@ -402,7 +402,7 @@ pub fn setup_traffic_light_positioner<R: Runtime>(window: Window<R>) {
 pub fn update_traffic_light_positions(window: &tauri::WebviewWindow, x: f64, y: f64) {
     use objc::runtime::Object;
     use std::ffi::c_void;
-    use tauri::Wry;
+    use tauri::DynRuntime;
     
     unsafe {
         let ns_win = match window.ns_window() {
@@ -423,8 +423,8 @@ pub fn update_traffic_light_positions(window: &tauri::WebviewWindow, x: f64, y: 
             _ => return, // Either the ivar doesn't exist or it's null
         };
         
-        // Specify Wry as the concrete runtime type
-        let state: &mut WindowState<Wry> = &mut *(app_box as *mut WindowState<Wry>);
+        // Specify the type-erased runtime as the concrete runtime type
+        let state: &mut WindowState<DynRuntime> = &mut *(app_box as *mut WindowState<DynRuntime>);
         state.traffic_light_x = x;
         state.traffic_light_y = y;
     }
