@@ -1,5 +1,5 @@
 use tauri::plugin::{Builder, TauriPlugin};
-use tauri::{Emitter, Error, Listener, Runtime, WebviewWindow};
+use tauri::{Emitter, Error, Listener, Manager, Runtime, WebviewWindow};
 
 #[cfg(target_os = "macos")]
 mod traffic;
