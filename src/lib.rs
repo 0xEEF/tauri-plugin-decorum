@@ -1,5 +1,7 @@
 use tauri::plugin::{Builder, TauriPlugin};
-use tauri::{Emitter, Error, Listener, Manager, Runtime, WebviewWindow};
+#[cfg(target_os = "macos")]
+use tauri::Manager;
+use tauri::{Emitter, Error, Listener, Runtime, WebviewWindow};
 
 #[cfg(target_os = "macos")]
 mod traffic;
@@ -24,7 +26,7 @@ pub trait WebviewWindowExt {
     fn set_window_level(&self, level: u32) -> Result<&WebviewWindow, Error>;
 }
 
-impl<'a> WebviewWindowExt for WebviewWindow {
+impl WebviewWindowExt for WebviewWindow {
     /// Create a custom titlebar overlay.
     /// This will remove the default titlebar and create a draggable area for the titlebar.
     /// On Windows, it will also create custom window controls.
@@ -162,7 +164,7 @@ impl<'a> WebviewWindowExt for WebviewWindow {
 
             // Store the custom position in the window state
             traffic::update_traffic_light_positions(win, x.into(), y.into());
-            
+
             // Apply the position immediately
             traffic::position_traffic_lights(ns_window_handle, x.into(), y.into());
 

@@ -29,12 +29,12 @@ pub fn position_traffic_lights(ns_window_handle: UnsafeWindowHandle, x: f64, y: 
         if close.is_null() {
             return;
         }
-        
+
         let close_superview = close.superview();
         if close_superview.is_null() {
             return;
         }
-        
+
         let title_bar_container_view = close_superview.superview();
         if title_bar_container_view.is_null() {
             return;
@@ -60,11 +60,11 @@ pub fn position_traffic_lights(ns_window_handle: UnsafeWindowHandle, x: f64, y: 
         if !zoom.is_null() {
             window_buttons.push(zoom);
         }
-        
+
         if window_buttons.is_empty() {
             return;
         }
-        
+
         let space_between = 23.0; // Fixed space between buttons (matches native NSWindow traffic light spacing, measured via Accessibility API on an unmodified titled window)
         let vertical_offset = 4.0; // Adjust this value to push buttons down
 
@@ -100,7 +100,7 @@ pub fn setup_traffic_light_positioner<R: Runtime>(window: Window<R>) {
             Ok(win) => win as id,
             Err(_) => return,
         };
-        
+
         // Quick check: if close button doesn't exist, this window probably doesn't have decorations
         let close = ns_win.standardWindowButton_(NSWindowButton::NSWindowCloseButton);
         if close.is_null() {
@@ -353,7 +353,7 @@ pub fn setup_traffic_light_positioner<R: Runtime>(window: Window<R>) {
         // Are we deallocing this properly ? (I miss safe Rust :(  )
         let window_label = window.label().to_string();
 
-        let app_state = WindowState { 
+        let app_state = WindowState {
             window,
             traffic_light_x: WINDOW_CONTROL_PAD_X,
             traffic_light_y: WINDOW_CONTROL_PAD_Y,
@@ -403,26 +403,25 @@ pub fn update_traffic_light_positions(window: &tauri::WebviewWindow, x: f64, y: 
     use objc::runtime::Object;
     use std::ffi::c_void;
     use tauri::DynRuntime;
-    
+
     unsafe {
         let ns_win = match window.ns_window() {
             Ok(win) => win as cocoa::base::id,
             Err(_) => return,
         };
-        
+
         let delegate: *mut Object = msg_send![ns_win, delegate];
         if delegate.is_null() {
             return;
         }
-        
+
         // Try to access the ivar directly with proper type annotation
-        let app_box: *mut c_void = match std::panic::catch_unwind(|| {
-            *(*delegate).get_ivar::<*mut c_void>("app_box")
-        }) {
-            Ok(ptr) if !ptr.is_null() => ptr,
-            _ => return, // Either the ivar doesn't exist or it's null
-        };
-        
+        let app_box: *mut c_void =
+            match std::panic::catch_unwind(|| *(*delegate).get_ivar::<*mut c_void>("app_box")) {
+                Ok(ptr) if !ptr.is_null() => ptr,
+                _ => return, // Either the ivar doesn't exist or it's null
+            };
+
         // Specify the type-erased runtime as the concrete runtime type
         let state: &mut WindowState<DynRuntime> = &mut *(app_box as *mut WindowState<DynRuntime>);
         state.traffic_light_x = x;
